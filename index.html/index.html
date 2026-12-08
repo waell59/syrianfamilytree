@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SyrianFamilyTree</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>body{font-family:Arial;text-align:center;padding:20px}button{padding:12px 20px;font-size:18px}img{width:100%;max-width:400px;margin:10px 0;border-radius:12px}</style>
+</head>
+<body>
+<h1>شجرة العائلة السورية</h1>
+<p id="status">جار الاتصال...</p>
+<input type="file" id="file" accept="image/*">
+<button onclick="upload()">رفع صورة تجربة</button>
+<div id="photos"></div>
+<script>
+const SUPABASE_URL = "https://supabase.com/";
+const SUPABASE_KEY = "sb_publishable_GRVzeQ1F4iIH";
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function test(){
+  const {data,error} = await client.from('neighborhoods').select('*').limit(5);
+  document.getElementById('status').innerText = error ? 'خطأ: '+error.message : 'تم الاتصال ✔️ عدد الأحياء: '+(data?data.length:0);
+  load();
+}
+async function load(){
+  const {data} = await client.storage.from('waellalsaydawi').list('',{limit:20});
+  let h='';
+  (data||[]).forEach(f=>{
+    const {data:u} = client.storage.from('waellalsaydawi').getPublicUrl(f.name);
+    if(f.name.match(/\.(jpg|jpeg|png|webp)$/i)) h+='<img src="'+u.publicUrl+'">';
+  });
+  document.getElementById('photos').innerHTML = h || 'لسه ما في صور';
+}
+async function upload(){
+  const f=document.getElementById('file').files[0];
+  if(!f) return alert('اختر صورة أولا');
+  const name = Date.now()+'_'+f.name;
+  const {error} = await client.storage.from('waellalsaydawi').upload(name,f);
+  if(error) return alert(error.message);
+  alert('تم الرفع ✔️');
+  load();
+}
+test();
+</script>
+</body>
+</html>
