@@ -2,45 +2,38 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SyrianFamilyTree</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>body{font-family:Arial;text-align:center;padding:20px}button{padding:12px 20px;font-size:18px}img{width:100%;max-width:400px;margin:10px 0;border-radius:12px}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyrianFamilyTree - اختبار</title>
 </head>
-<body>
-<h1>شجرة العائلة السورية</h1>
-<p id="status">جار الاتصال...</p>
-<input type="file" id="file" accept="image/*">
-<button onclick="upload()">رفع صورة تجربة</button>
-<div id="photos"></div>
+<body style="font-family:Arial; text-align:center; padding:30px;">
+<h1>SyrianFamilyTree</h1>
+<h2>اختبار الاتصال مع Supabase</h2>
+<p id="status">جارٍ الاتصال...</p>
+<button onclick="testUpload()" style="padding:12px 20px; font-size:16px;">جرب رفع صورة</button>
+<input type="file" id="fileInput" accept="image/*" style="display:none" onchange="uploadFile()">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https:/const SUPABASE_URL = "https://cfqfjhjaaavhczxnlepl.supabase.co";/";
-const SUPABASE_KEY = "sb_publishable_GRVzeQ1F4iIH";
-const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-async function test(){
-  const {data,error} = await client.from('neighborhoods').select('*').limit(5);
-  document.getElementById('status').innerText = error ? 'خطأ: '+error.message : 'تم الاتصال ✔️ عدد الأحياء: '+(data?data.length:0);
-  load();
+const SUPABASE_URL = "https://cfqfjhjaaavhczxnlepl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GRVzeQ1F4iIH-Q3kvaiEvA_lWiPQJAi";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function testConnection() {
+  const { data, error } = await supabaseClient.from('neighborhoods').select('*').limit(1);
+  document.getElementById('status').innerText = error ? 'خطأ: ' + error.message : 'تم الاتصال بنجاح ✅ عدد السجلات: ' + data.length;
 }
-async function load(){
-  const {data} = await client.storage.from('waellalsaydawi').list('',{limit:20});
-  let h='';
-  (data||[]).forEach(f=>{
-    const {data:u} = client.storage.from('waellalsaydawi').getPublicUrl(f.name);
-    if(f.name.match(/\.(jpg|jpeg|png|webp)$/i)) h+='<img src="'+u.publicUrl+'">';
-  });
-  document.getElementById('photos').innerHTML = h || 'لسه ما في صور';
+testConnection();
+
+function testUpload() {
+  document.getElementById('fileInput').click();
 }
-async function upload(){
-  const f=document.getElementById('file').files[0];
-  if(!f) return alert('اختر صورة أولا');
-  const name = Date.now()+'_'+f.name;
-  const {error} = await client.storage.from('waellalsaydawi').upload(name,f);
-  if(error) return alert(error.message);
-  alert('تم الرفع ✔️');
-  load();
+async function uploadFile() {
+  const file = document.getElementById('fileInput').files[0];
+  if (!file) return;
+  const fileName = Date.now() + '_' + file.name;
+  const { error } = await supabaseClient.storage.from('waellalsaydawi').upload(fileName, file);
+  alert(error ? 'فشل الرفع: ' + error.message : 'تم الرفع بنجاح ✅');
 }
-test();
 </script>
 </body>
 </html>
