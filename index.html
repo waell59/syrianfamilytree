@@ -3,9 +3,9 @@
 <title>SyrianFamilyTree - شجرة العائلة السورية</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#fff;color:#111}
-#gate{position:fixed;inset:0;background:#fff;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
-#gate img{width:100%;max-width:520px;height:auto;display:block}
-#gate .enter{margin-top:10px;background:#111;color:#fff;padding:14px 28px;border-radius:30px;font-size:20px;font-weight:bold}
+#gate{position:fixed;inset:0;background:#fff;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:10px;padding-bottom:100px}
+#gate img{width:92%;max-width:460px;max-height:52vh;object-fit:contain;display:block}
+#gate .enter{margin-top:22px;background:#111;color:#fff;padding:18px 36px;border-radius:30px;font-size:22px;font-weight:bold;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .top{position:sticky;top:0;background:#fff;border-bottom:1px solid #eee;padding:8px;z-index:10}
 .toprow{display:flex;gap:8px;justify-content:center}
 .toprow button{flex:1;padding:12px;border-radius:12px;border:1px solid #ddd;background:#f7f7f7;font-weight:bold;cursor:pointer}
@@ -16,7 +16,7 @@
 .wrap{max-width:900px;margin:auto;padding:10px}
 .card{border:1px solid #eee;border-radius:14px;padding:12px;margin:10px 0}
 .pano img{width:100%;height:auto;display:block;border-radius:12px;margin-bottom:8px}
-input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
 .btn{width:100%;padding:14px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:bold;cursor:pointer}
 .row{display:flex;gap:8px}.row button{flex:1}
 .badge{text-align:center;background:#eaffea;padding:8px;border-radius:10px;margin:8px 0}
@@ -60,7 +60,7 @@ input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-r
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB_URL="https://cfqfjhjaaavhczxnlepl.supabase.co";
-const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmcWZqaGphYWF2aGN6eG5sZXBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU3ODM2ODAsImV4cCI6MjA4MTM1OTY4MH0.3a0Hk0sP6U7t8u9v0w1x2y3z4a5b6c7d8e9f0g1h2";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].3a0Hk0sP6U7t8u9v0w1x2y3z4a5b6c7d8e9f0g1h2";
 const sb=supabase.createClient(SB_URL,SB_KEY);
 let mode='visit', gov='الكل', unlocked=false;
 const govList=['الكل','دمشق','ريف دمشق','حلب','حمص','حماة','اللاذقية','طرطوس','إدلب','درعا','السويداء','القنيطرة','دير الزور','الرقة','الحسكة'];
@@ -92,4 +92,8 @@ let file=document.getElementById('aimg').files[0]; if(!file) return alert('اخ�
 let fn=Date.now()+'_'+file.name; let {error}=await sb.storage.from('waellalsaydawi').upload(fn,file); if(error) return alert(error.message);
 let url=sb.storage.from('waellalsaydawi').getPublicUrl(fn).data.publicUrl;
 let {error:e2}=await sb.from('albums').insert({title:document.getElementById('atitle').value,image_url:url,caption:''});
-if(e2) return alert
+if(e2) return alert(e2.message); alert('✅ تم الرفع للبانورامي'); loadAll();
+}
+async function delF(id){if(confirm('حذف؟')){await sb.from('families').delete().eq('id',id);loadAll()}}
+renderGovs(); setMode('visit'); loadAll();
+</script></body></html>
