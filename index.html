@@ -1,48 +1,51 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SyrianFamilyTree</title>
+<title>SyrianFamilyTree - شجرة العائلة السورية</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f9f9f9}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f4f6f4}
 #gate{position:fixed;inset:0;background:#fff;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:12px}
-#gate img{width:95%;max-width:500px;max-height:60vh;object-fit:contain}
-#gate .enter{margin-top:20px;background:#111;color:#fff;padding:16px 32px;border-radius:30px;font-size:21px;font-weight:bold}
+#gate img{width:95%;max-width:520px;max-height:62vh;object-fit:contain}
+#gate .enter{margin-top:20px;background:#0b5d2e;color:#fff;padding:16px 34px;border-radius:30px;font-size:21px;font-weight:bold}
+.city{width:100%;max-height:240px;object-fit:cover;display:block}
 .top{background:#fff;padding:10px;position:sticky;top:0;border-bottom:1px solid #eee;z-index:10}
 .toprow{display:flex;gap:8px}.toprow button{flex:1;padding:12px;border-radius:12px;border:1px solid #ddd;background:#f7f7f7;font-weight:bold}
-.toprow button.on{background:#111;color:#fff}
-.govs{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.govs button{padding:8px 12px;border-radius:20px;border:1px solid #eee;background:#fff;white-space:nowrap}
-.govs button.on{background:#111;color:#fff}
-.nh{border-top:1px solid #eee;padding:8px 0;margin-top:4px}.nh b{display:block;margin-bottom:6px}.nh .row2{display:flex;gap:6px;overflow-x:auto}.nh button{padding:7px 11px;border-radius:16px;border:1px solid #eee;background:#f7f7f7;white-space:nowrap}
-.nh button.on{background:#111;color:#fff}
-.wrap{max-width:900px;margin:auto;padding:10px}
-.card{background:#fff;border:1px solid #eee;border-radius:14px;padding:12px;margin:10px 0}
+.toprow button.on{background:#0b5d2e;color:#fff}
+.govs{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.govs button{padding:9px 13px;border-radius:20px;border:1px solid #eee;background:#fff;white-space:nowrap;font-weight:bold}
+.govs button.on{background:#0b5d2e;color:#fff}
+.nh{border-top:1px solid #eee;padding:8px 0}.nh b{display:block;margin-bottom:6px}.nh .row2{display:flex;gap:6px;overflow-x:auto}.nh button{padding:7px 11px;border-radius:16px;border:1px solid #eee;background:#f7f7f7;white-space:nowrap}
+.nh button.on{background:#0b5d2e;color:#fff}
+.wrap{max-width:920px;margin:auto;padding:10px}
+.card{background:#fff;border:1px solid #eee;border-radius:16px;padding:12px;margin:12px 0}
 .card img{width:100%;border-radius:12px;margin-top:8px}
 input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
-.btn{width:100%;padding:14px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:bold}
-.row{display:flex;gap:8px}.row button{flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;background:#f7f7f7}
-.badge{text-align:center;background:#eaffea;padding:8px;border-radius:10px}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:#0b5d2e;color:#fff;font-weight:bold}
+.row{display:flex;gap:8px}.row button{flex:1;padding:11px;border-radius:10px;border:1px solid #ddd;background:#f7f7f7;font-weight:bold}
+.badge{text-align:center;background:#eaffea;padding:9px;border-radius:10px;font-weight:bold}
 .hide{display:none}
 </style></head><body>
 <div id="gate" onclick="document.getElementById('gate').style.display='none'">
 <img src="gate.jpg">
 <div class="enter">🌳 اضغط للدخول</div>
 </div>
+<img src="gate.jpg" class="city">
 <div class="top">
 <div class="toprow">
-<button id="bV" onclick="setMode('visit')">👁️ زائر</button>
-<button id="bA" onclick="setMode('admin')">🔐 إدارة</button>
+<button id="bV" onclick="setMode('visit')">👁️ زائر - عرض فقط</button>
+<button id="bA" onclick="setMode('admin')">🔐 لوحة إدارة</button>
 </div>
 <div class="govs" id="govs"></div>
-<div id="nhBox" class="nh hide"><b id="nhTitle">أحياء دمشق</b><div class="row2" id="nhList"></div></div>
+<div id="nhBox" class="nh hide"><b>أحياء دمشق</b><div class="row2" id="nhList"></div></div>
 </div>
 <div class="wrap">
 <div class="badge" id="status">⏳ جاري الاتصال...</div>
+<div class="badge" id="modeBadge">وضع الزائر</div>
 <div id="adminBox" class="card hide">
 <h3>🔐 لوحة الإدارة</h3>
 <input id="pass" type="password" placeholder="1234">
-<button class="btn" onclick="unlock()">فتح</button>
+<button class="btn" onclick="unlock()">فتح لوحة الإدارة</button>
 <div id="aform" class="hide">
-<input id="fname" placeholder="اسم العائلة">
-<input id="ffather" placeholder="اسم الأب">
+<input id="fname" placeholder="اسم العائلة - مثال: آل السيداوي">
+<input id="ffather" placeholder="اسم الأب - مثال: محمد أنور">
 <input id="fnh" placeholder="الحي - مثال: المزة">
 <input id="fimg" type="file" accept="image/*">
 <button class="btn" onclick="addF()">حفظ العائلة</button>
@@ -51,9 +54,9 @@ input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:1
 <input id="aimg" type="file" accept="image/*">
 <button class="btn" onclick="addA()">رفع للبانورامي</button>
 </div></div>
-<h2 style="text-align:center">🌳 أرشيف العائلات</h2>
+<h2 style="text-align:center">🌳 أرشيف العائلات السورية</h2>
 <div id="fams"></div>
-<h2 style="text-align:center">الألبوم - بانورامي</h2>
+<h2 style="text-align:center">الألبوم - عرض بانورامي</h2>
 <div id="albs"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -61,24 +64,13 @@ input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:1
 const sb=supabase.createClient("https://cfqfjhjaaavhczxnlepl.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].3a0Hk0sP6U7t8u9v0w1x2y3z4a5b6c7d8e9f0g1h2");
 let gov='الكل',nh='الكل',un=false;
 const gl=['الكل','دمشق','ريف دمشق','حلب','حمص','حماة','اللاذقية','طرطوس','إدلب','درعا','السويداء','القنيطرة','دير الزور','الرقة','الحسكة'];
-const damascusNH=['الكل','المزة','كفرسوسة','المهاجرين','ركن الدين','الصالحية','الميدان','الشاغور','القصاع','باب توما','الجسر الأبيض','المزرعة','المالكي','أبو رمانة','التجارة','العدوي','برزة','القابون','جوبر','دوما'];
-function setMode(m){document.getElementById('bV').className=m=='visit'?'on':'';document.getElementById('bA').className=m=='admin'?'on':'';document.getElementById('adminBox').classList.toggle('hide',m!='admin');load()}
+const dnh=['الكل','المزة','كفرسوسة','المهاجرين','ركن الدين','الصالحية','الميدان','الشاغور','القصاع','باب توما','الجسر الأبيض','المزرعة','المالكي','أبو رمانة','التجارة','العدوي','برزة','القابون','جوبر','دوما'];
+function setMode(m){document.getElementById('bV').className=m=='visit'?'on':'';document.getElementById('bA').className=m=='admin'?'on':'';document.getElementById('modeBadge').innerText=m=='visit'?'وضع الزائر - عرض فقط':'وضع الإدارة';document.getElementById('adminBox').classList.toggle('hide',m!='admin');load()}
 function unlock(){if(document.getElementById('pass').value=='1234'){un=true;document.getElementById('aform').classList.remove('hide');alert('✅ تم الفتح')}else alert('❌ غلط')}
-function rg(){
-document.getElementById('govs').innerHTML=gl.map(g=>`<button class="${g==gov?'on':''}" onclick="gov='${g}';nh='الكل';rg();load()">${g}</button>`).join('');
-let show = gov=='دمشق';
-document.getElementById('nhBox').classList.toggle('hide',!show);
-if(show){document.getElementById('nhTitle').innerText='أحياء دمشق'; document.getElementById('nhList').innerHTML=damascusNH.map(n=>`<button class="${n==nh?'on':''}" onclick="nh='${n}';rg();load()">${n}</button>`).join('')}
-}
-async function load(){
-let q=sb.from('families').select('*').order('id',{ascending:false}); if(gov!='الكل') q=q.eq('governorate',gov); if(nh!='الكل') q=q.eq('neighborhood',nh);
-let {data:f}=await q; let {data:a}=await sb.from('albums').select('*').order('id',{ascending:false});
-document.getElementById('status').innerText='✅ متصل - العائلات: '+(f?f.length:0)+' | '+gov+' - '+nh;
-document.getElementById('fams').innerHTML=(f||[]).map(x=>`<div class="card"><b>${x.family_name||''}</b><br>الأب: ${x.father||''} | ${x.governorate||''} - ${x.neighborhood||''}${x.image_url?`<img src="${x.image_url}">`:''}<div class="row" style="margin-top:8px"><button>❤️</button><button>💬</button>${un?`<button onclick="delF(${x.id})">🗑️</button>`:''}</div></div>`).join('')||'لا توجد عائلات';
-document.getElementById('albs').innerHTML=(a||[]).map(x=>`<div class="card"><img src="${x.image_url}"><b>${x.title||''}</b></div>`).join('')||'لا توجد صور';
-}
-async function addF(){if(!un) return alert('افتح الإدارة'); let n=document.getElementById('fname').value.trim(); if(!n) return alert('اكتب الاسم'); let file=document.getElementById('fimg').files[0],url=''; if(file){let fn=Date.now()+'_'+file.name; let {error}=await sb.storage.from('waellalsaydawi').upload(fn,file); if(error) return alert(error.message); url=sb.storage.from('waellalsaydawi').getPublicUrl(fn).data.publicUrl} let {error}=await sb.from('families').insert({family_name:n,father:document.getElementById('ffather').value,governorate:gov=='الكل'?'دمشق':gov,neighborhood:document.getElementById('fnh').value||nh,image_url:url}); if(error) return alert(error.message); alert('✅ تم الحفظ'); load()}
-async function addA(){if(!un) return alert('افتح الإدارة'); let file=document.getElementById('aimg').files[0]; if(!file) return alert('اختر صورة'); let fn=Date.now()+'_'+file.name; let {error}=await sb.storage.from('waellalsaydawi').upload(fn,file); if(error) return alert(error.message); let url=sb.storage.from('waellalsaydawi').getPublicUrl(fn).data.publicUrl; let {error:e2}=await sb.from('albums').insert({title:document.getElementById('atitle').value,image_url:url}); if(e2) return alert(e2.message); alert('✅ تم الرفع'); load()}
+function rg(){document.getElementById('govs').innerHTML=gl.map(g=>`<button class="${g==gov?'on':''}" onclick="gov='${g}';nh='الكل';rg();load()">${g}</button>`).join('');let s=gov=='دمشق';document.getElementById('nhBox').classList.toggle('hide',!s);if(s)document.getElementById('nhList').innerHTML=dnh.map(n=>`<button class="${n==nh?'on':''}" onclick="nh='${n}';rg();load()">${n}</button>`).join('')}
+async function load(){let q=sb.from('families').select('*').order('id',{ascending:false});if(gov!='الكل')q=q.eq('governorate',gov);if(nh!='الكل')q=q.eq('neighborhood',nh);let {data:f}=await q;let {data:a}=await sb.from('albums').select('*').order('id',{ascending:false});document.getElementById('status').innerText='✅ متصل - العائلات: '+(f?f.length:0)+' | '+gov+' - '+nh;document.getElementById('fams').innerHTML=(f||[]).map(x=>`<div class="card"><b>${x.family_name||''}</b><br>الأب: ${x.father||''} | ${x.governorate||''} - ${x.neighborhood||''}${x.image_url?`<img src="${x.image_url}">`:''}<div class="row" style="margin-top:8px"><button>❤️ إعجاب</button><button>💬 تعليق</button>${un?`<button onclick="delF(${x.id})">🗑️ حذف</button>`:''}</div></div>`).join('')||'لا توجد عائلات';document.getElementById('albs').innerHTML=(a||[]).map(x=>`<div class="card"><img src="${x.image_url}"><b>${x.title||''}</b><div class="row" style="margin-top:8px"><button>❤️ إعجاب</button><button>💬 تعليق</button></div></div>`).join('')||'لا توجد صور'}
+async function addF(){if(!un)return alert('افتح الإدارة');let n=document.getElementById('fname').value.trim();if(!n)return alert('اكتب الاسم');let file=document.getElementById('fimg').files[0],url='';if(file){let fn=Date.now()+'_'+file.name;let {error}=await sb.storage.from('waellalsaydawi').upload(fn,file);if(error)return alert(error.message);url=sb.storage.from('waellalsaydawi').getPublicUrl(fn).data.publicUrl}let {error}=await sb.from('families').insert({family_name:n,father:document.getElementById('ffather').value,governorate:gov=='الكل'?'دمشق':gov,neighborhood:document.getElementById('fnh').value||nh,image_url:url});if(error)return alert(error.message);alert('✅ تم الحفظ');load()}
+async function addA(){if(!un)return alert('افتح الإدارة');let file=document.getElementById('aimg').files[0];if(!file)return alert('اختر صورة');let fn=Date.now()+'_'+file.name;let {error}=await sb.storage.from('waellalsaydawi').upload(fn,file);if(error)return alert(error.message);let url=sb.storage.from('waellalsaydawi').getPublicUrl(fn).data.publicUrl;let {error:e2}=await sb.from('albums').insert({title:document.getElementById('atitle').value,image_url:url});if(e2)return alert(e2.message);alert('✅ تم الرفع');load()}
 async function delF(id){if(confirm('حذف؟')){await sb.from('families').delete().eq('id',id);load()}}
-rg(); setMode('visit'); load();
+rg();setMode('visit');load();
 </script></body></html>
