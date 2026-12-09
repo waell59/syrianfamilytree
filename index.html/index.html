@@ -2,38 +2,109 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SyrianFamilyTree - اختبار</title>
-</head>
-<body style="font-family:Arial; text-align:center; padding:30px;">
-<h1>SyrianFamilyTree</h1>
-<h2>اختبار الاتصال مع Supabase</h2>
-<p id="status">جارٍ الاتصال...</p>
-<button onclick="testUpload()" style="padding:12px 20px; font-size:16px;">جرب رفع صورة</button>
-<input type="file" id="fileInput" accept="image/*" style="display:none" onchange="uploadFile()">
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SyrianFamilyTree - شجرة العائلة السورية</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f6f1e7;color:#222;text-align:center}
+#gate{position:fixed;inset:0;background:#0f5132;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:99;padding:20px;cursor:pointer}
+#gate h1{font-size:32px;margin:10px}.top{background:#fff;position:sticky;top:0;z-index:10;padding:8px;box-shadow:0 2px 8px #0001;overflow-x:auto;white-space:nowrap}
+.top button{border:1px solid #0f5132;background:#fff;color:#0f5132;padding:8px 12px;border-radius:20px;margin:2px;cursor:pointer}
+.top button.active{background:#0f5132;color:#fff}
+.wrap{padding:12px;max-width:900px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 2px 8px #0001;text-align:right}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:10px}
+.btn{background:#0f5132;color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;width:100%;font-size:16px}
+.btn2{background:#c98a1b}.thumb{width:100%;border-radius:12px;margin-top:8px}
+.small{font-size:13px;color:#666}.row{display:flex;gap:8px}.row>*{flex:1}
+</style>
+</head>
+<body>
+<div id="gate" onclick="enter()">
+<div style="font-size:70px">🌳</div>
+<h1>SyrianFamilyTree</h1>
+<h2>شجرة العائلة السورية - أرشيف العائلات</h2>
+<p>اضغط للدخول</p>
+</div>
+
+<div class="top" id="govs"></div>
+<div class="wrap">
+<h2>🌳 أرشيف العائلات السورية</h2>
+<p id="status">جارٍ الاتصال...</p>
+<div id="damascusBar" style="display:none" class="card">
+<b>أحياء دمشق:</b><div id="neigh"></div>
+</div>
+<div class="card">
+<h3>➕ إضافة عائلة جديدة</h3>
+<input id="famName" placeholder="اسم العائلة - مثال: آل السيداوي">
+<input id="father" placeholder="اسم الأب / الجد - مثال: محمد أنور">
+<select id="govSelect"></select>
+<input id="neighInput" placeholder="الحي (اختياري)">
+<input id="phone" placeholder="رقم هاتف للتواصل (اختياري)">
+<button class="btn" onclick="addFamily()">حفظ العائلة</button>
+</div>
+<div class="card">
+<h3>📸 رفع صورة للألبوم</h3>
+<input type="file" id="fileInput" accept="image/*">
+<input id="caption" placeholder="تعليق على الصورة (اختياري)">
+<button class="btn btn2" onclick="uploadPhoto()">رفع الصورة</button>
+<p class="small">الصور تُحفظ على Supabase وتظهر على كل الموبايلات</p>
+</div>
+<h3>👨‍👩‍👧‍👦 العائلات</h3>
+<div id="families"></div>
+<h3>🖼️ الألبوم</h3>
+<div id="albums"></div>
+<h3>🎉 المناسبات والقصص</h3>
+<div class="row"><input id="occTitle" placeholder="عنوان مناسبة"><button class="btn" onclick="addOcc()">إضافة مناسبة</button></div>
+<div id="occs"></div>
+</div>
 <script>
-const SUPABASE_URL = "https://cfqfjhjaaavhczxnlepl.supabase.co";
-const SUPABASE_KEY = "sb_publishable_GRVzeQ1F4iIH-Q3kvaiEvA_lWiPQJAi";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-async function testConnection() {
-  const { data, error } = await supabaseClient.from('neighborhoods').select('*').limit(1);
-  document.getElementById('status').innerText = error ? 'خطأ: ' + error.message : 'تم الاتصال بنجاح ✅ عدد السجلات: ' + data.length;
+const SB_URL="https://cfqfjhjaaavhczxnlepl.supabase.co";
+const SB_KEY="sb_publishable_GRVzeQ1F4iIH-Q3kvaiEvA_lWiPQJAi";
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const GOVS=["دمشق","ريف دمشق","حلب","حمص","حماة","اللاذقية","طرطوس","إدلب","دير الزور","الرقة","الحسكة","درعا","السويداء","القنيطرة"];
+const DAM=["المزة","المالكي","أبو رمانة","القصاع","باب توما","الميدان","الشعلان","كفرسوسة","برزة","ركن الدين","الصالحية","المهاجرين","قدسيا","ضاحية قدسيا","جرمانا","باب شرقي","الشاغور","ساروجة"];
+let curGov="دمشق";
+function enter(){document.getElementById('gate').style.display='none'}
+function renderGovs(){
+document.getElementById('govs').innerHTML=GOVS.map(g=>`<button class="${g===curGov?'active':''}" onclick="setGov('${g}')">${g}</button>`).join('');
+document.getElementById('govSelect').innerHTML=GOVS.map(g=>`<option ${g===curGov?'selected':''}>${g}</option>`).join('');
+let d=document.getElementById('damascusBar');d.style.display=curGov==='دمشق'?'block':'none';
+document.getElementById('neigh').innerHTML=DAM.map(n=>`<button onclick="document.getElementById('neighInput').value='${n}'">${n}</button>`).join(' ');
 }
-testConnection();
-
-function testUpload() {
-  document.getElementById('fileInput').click();
+function setGov(g){curGov=g;renderGovs();loadAll()}
+async function loadAll(){
+let f=await sb.from('families').select('*').order('id',{ascending:false});
+let s=document.getElementById('status');
+if(f.error){s.textContent='خطأ: '+f.error.message;return}
+s.textContent='✅ متصل - عدد العائلات: '+(f.data||[]).length;
+document.getElementById('families').innerHTML=(f.data||[]).filter(x=>!curGov||x.governorate===curGov||!x.governorate).map(x=>`<div class="card"><b>👨‍👩‍👧 ${x.name||''}</b><div class="small">الأب: ${x.father||'-'} | المحافظة: ${x.governorate||curGov} | الحي: ${x.neighborhood||'-'}</div>${x.image_url?`<img class="thumb" src="${x.image_url}">`:''}</div>`).join('')||'<p>لا توجد عائلات بعد</p>';
+let a=await sb.from('albums').select('*').order('id',{ascending:false});
+document.getElementById('albums').innerHTML=(a.data||[]).map(x=>`<div class="card">${x.image_url?`<img class="thumb" src="${x.image_url}">`:''}<div>${x.caption||''}</div></div>`).join('')||'<p>لا توجد صور بعد</p>';
+let o=await sb.from('occasions').select('*').order('id',{ascending:false});
+document.getElementById('occs').innerHTML=(o.data||[]).map(x=>`<div class="card">${x.title||''}</div>`).join('');
 }
-async function uploadFile() {
-  const file = document.getElementById('fileInput').files[0];
-  if (!file) return;
-  const fileName = Date.now() + '_' + file.name;
-  const { error } = await supabaseClient.storage.from('waellalsaydawi').upload(fileName, file);
-  alert(error ? 'فشل الرفع: ' + error.message : 'تم الرفع بنجاح ✅');
+async function addFamily(){
+let name=document.getElementById('famName').value.trim();
+if(!name){alert('اكتب اسم العائلة');return}
+let r=await sb.from('families').insert([{name:name,father:document.getElementById('father').value,governorate:document.getElementById('govSelect').value,neighborhood:document.getElementById('neighInput').value,phone:document.getElementById('phone').value}]);
+if(r.error)alert(r.error.message);else{alert('✅ تم حفظ العائلة');document.getElementById('famName').value='';loadAll()}
 }
+async function uploadPhoto(){
+let f=document.getElementById('fileInput').files[0];
+if(!f){alert('اختر صورة');return}
+let name=Date.now()+'_'+f.name.replace(/[^a-zA-Z0-9.]/g,'_');
+let u=await sb.storage.from('waellalsaydawi').upload(name,f);
+if(u.error){alert(u.error.message);return}
+let pub=sb.storage.from('waellalsaydawi').getPublicUrl(name).data.publicUrl;
+let r=await sb.from('albums').insert([{image_url:pub,caption:document.getElementById('caption').value,title:document.getElementById('caption').value}]);
+if(r.error)alert(r.error.message);else{alert('✅ تم الرفع بنجاح');loadAll()}
+}
+async function addOcc(){
+let t=document.getElementById('occTitle').value.trim();if(!t)return;
+let r=await sb.from('occasions').insert([{title:t}]);if(!r.error){document.getElementById('occTitle').value='';loadAll()}
+}
+renderGovs();loadAll();
 </script>
 </body>
 </html>
